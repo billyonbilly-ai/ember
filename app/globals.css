@@ -1,26 +1,340 @@
 @import "tailwindcss";
 
+/* Dark mode follows html[data-theme="dark"], set before paint by app/layout.tsx. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f7f1e8; /* cream */
+  --surface: #ede3d3; /* warm sand */
+  --surface-2: #f2eadd; /* between bg and surface: quiet raised fill */
+  --text: #3f3129; /* cocoa */
+  --text-muted: #6f6055; /* darkened from #7A6A5E so it passes 4.5:1 on surface */
+  --sage: #a3b18a; /* decorative only (not for text) */
+  --clay: #c98b6b; /* decorative only (not for text) */
+  --accent: #94502f; /* clay ink: text-safe clay for active labels/links */
+  --empty: #e6dccd;
+  --lvl-1: #efb88a;
+  --lvl-2: #e69650;
+  --lvl-3: #cc6b28;
+  --lvl-4: #a84814;
+  --on-lvl: #fff8f0; /* text on lvl-4 (5.5:1); on lvl-3 large text / glyphs only (3.5:1) */
+  --backdrop: rgb(63 49 41 / 0.28);
+  --tabbar-bg: rgb(237 227 211 / 0.78);
+  --shadow-soft: 0 1px 2px rgb(63 49 41 / 0.04), 0 8px 24px rgb(63 49 41 / 0.06);
+  --glow: rgb(204 107 40 / 0.45);
+
+  --tabbar-h: 60px;
+  --radius: 18px;
+}
+
+[data-theme="dark"] {
+  --bg: #211a16; /* espresso */
+  --surface: #2c2420;
+  --surface-2: #352c27;
+  --text: #ede3d3; /* oat */
+  --text-muted: #aa9a8c;
+  --sage: #8fa07a;
+  --clay: #d99a76;
+  --accent: #e8a57c;
+  --empty: #3a302a;
+  --lvl-1: #6e4022;
+  --lvl-2: #a25a2c;
+  --lvl-3: #d27532;
+  --lvl-4: #f59a45;
+  --on-lvl: #211a16;
+  --backdrop: rgb(0 0 0 / 0.45);
+  --tabbar-bg: rgb(44 36 32 / 0.78);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.25);
+  --glow: rgb(245 154 69 / 0.4);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-sage: var(--sage);
+  --color-clay: var(--clay);
+  --color-accent: var(--accent);
+  --color-empty: var(--empty);
+  --color-lvl-0: var(--empty);
+  --color-lvl-1: var(--lvl-1);
+  --color-lvl-2: var(--lvl-2);
+  --color-lvl-3: var(--lvl-3);
+  --color-lvl-4: var(--lvl-4);
+  --color-on-lvl: var(--on-lvl);
+
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --radius-soft: var(--radius);
+  --shadow-soft: var(--shadow-soft);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--bg);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  [role="button"],
+  [role="checkbox"],
+  [role="radio"],
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+.app-main {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  padding-top: calc(env(safe-area-inset-top) + 20px);
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+  min-height: 100dvh;
+}
+
+.tabbar {
+  background-color: var(--tabbar-bg);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes pop-on {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Same motion, different name, so toggling either way restarts it. */
+@keyframes pop-off {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes check-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes soft-glow {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  35% {
+    box-shadow: 0 0 0 3px var(--glow), 0 0 18px 2px var(--glow);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.row-pop-on {
+  animation: pop-on 180ms ease-out;
+}
+.row-pop-off {
+  animation: pop-off 180ms ease-out;
+}
+.check-in {
+  animation: check-in 200ms ease-out;
+}
+.glow-once {
+  animation: soft-glow 1.2s ease-out 1;
+}
+.fade-up {
+  animation: fade-up 320ms ease-out both;
+}
+
+/* Bottom sheet: always mounted, toggled by data-open so it can animate out. */
+.sheet-root {
+  visibility: hidden;
+  transition: visibility 0s linear 220ms;
+}
+.sheet-root[data-open="true"] {
+  visibility: visible;
+  transition: visibility 0s;
+}
+.sheet-backdrop {
+  background: var(--backdrop);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.sheet-root[data-open="true"] .sheet-backdrop {
+  opacity: 1;
+}
+.sheet-panel {
+  transform: translateY(100%);
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 80dvh;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+.sheet-root[data-open="true"] .sheet-panel {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-pop-on,
+  .row-pop-off,
+  .check-in,
+  .glow-once,
+  .fade-up {
+    animation: none !important;
+  }
+  .sheet-panel,
+  .sheet-backdrop {
+    transition: none !important;
+  }
+  .sheet-root,
+  .sheet-root[data-open="true"] {
+    transition: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+/* ---- Small utilities used by pages ---- */
+
+/* Square, quiet icon button (reorder / remove in Settings). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+.icon-btn:active {
+  background-color: var(--bg);
+}
+.icon-btn:disabled {
+  opacity: 0.3;
+}
+
+/* Inline-editable text field that only reveals itself on focus. */
+.field {
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+  transition: background-color 150ms ease;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.field:hover,
+.field:focus {
+  background-color: var(--bg);
+}
+
+/* Quiet text link. */
+.quiet-link {
+  border-radius: 14px;
+  transition: color 150ms ease;
+}
+.quiet-link:active {
+  color: var(--text);
+}
 }

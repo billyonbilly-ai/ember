@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 2027 app icon ("any" purpose): warm burnt-orange rounded tile, cream "27" in Fraunces. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DB7434"/>
+      <stop offset="1" stop-color="#B84E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.2" r="0.75">
+      <stop offset="0" stop-color="#F7F1E8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#F7F1E8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <text x="256" y="256" dy="0.35em" text-anchor="middle"
+        font-family="Fraunces, Georgia, 'Times New Roman', serif"
+        font-weight="600" font-size="300" letter-spacing="-12"
+        style="font-variation-settings: 'SOFT' 100, 'opsz' 144, 'WONK' 0"
+        fill="#F7F1E8">27</text>
+</svg>

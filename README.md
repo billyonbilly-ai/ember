@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 2027
 
-## Getting Started
+A calm little notebook for my daily routine, one square a day through 2027.
+It's an installable PWA: no accounts and no backend, and everything stays on the device.
 
-First, run the development server:
+- **Today** (`/`): the morning checklist and the rest-of-day blocks, with today's level and the streak.
+- **Year** (`/year`): the whole year as a month-by-month grid. Tap a day to see it.
+- **Settings** (`/settings`): edit the routine, switch the theme, back up and restore.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run build` / `npm start` | Production build and server. The service worker only registers in production. |
+| `npm test` | Vitest suite for scoring, levels, streaks, dates, snapshots, milestones and backup. |
+| `npm run typecheck` | `tsc --noEmit` (strict). |
+| `npm run lint` | ESLint (Next + React Compiler rules). |
+| `npm run icons` | Re-render the PNG icons from `public/icons/*.svg` (uses Playwright's Chromium). |
+| `npm run screenshots` | iPhone-sized screenshots of every page and state, in both themes, saved to `screenshots/`. Needs `npm run build` first. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To try offline mode locally: run `npm run build && npm start`, open the app once, then turn on
+DevTools → Network → Offline and reload.
 
-## Learn More
+## Deploy (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+It needs no configuration. Push the repo to GitHub, then choose **Import Project** on
+[vercel.com/new](https://vercel.com/new) and accept the defaults. You can also run `npx vercel` from this folder.
+Every push to `main` redeploys. Installed copies pick up the new version the next time they're opened.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Put it on your iPhone
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Open the deployed URL in **Safari**. Installing only works from Safari, not from in-app browsers.
+2. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
+3. Launch **2027** from the home screen. It opens full screen like a native app and works offline from then on.
 
-## Deploy on Vercel
+> **Back up now and then.** Your data lives in the app's on-device storage (IndexedDB). Removing the
+> app from the home screen, or clearing Safari's website data, deletes it. Go to Settings and tap
+> Export to save a JSON file to Files, and Import to restore it. Settings shows a gentle reminder
+> after 14 days without a backup.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How it works
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Scoring.** Each morning item is worth 1 point and each 2-hour block 3 points. With the default
+  routine that's 20 points a day.
+- **Levels.** 100% is *Locked in* 💪🏼, 75–99% *In the zone* 🔥, 50–74% *Showing up* 🌤️,
+  1–49% *Warming up* 🌱, and 0% *Not good enough* 🫥.
+- **Streak.** A day counts at 50% or more. If today isn't there yet, the streak counts from yesterday,
+  so it never looks broken in the middle of the day.
+- **Snapshots.** The first time a day is touched, it stores its own copy of the routine. Editing the
+  routine later updates today's list but never changes past days.
+- **Editing.** Today and yesterday can be edited, for late logging. Older days are read-only.
+- **Dates.** Day keys are `YYYY-MM-DD` in Africa/Lagos time, never UTC.
+
+## Code map
+
+```
+app/            pages (all client components) + manifest
+components/     UI pieces: rows, sheet, year grid, tab bar…
+lib/            pure logic (dates, scoring, streaks, milestones, days, backup)
+                + storage (db.ts, migrations.ts) and the client store (store.ts)
+public/sw.js    hand-written service worker (offline app shell)
+public/icons/   icon sources (SVG) and generated PNGs
+tests/          Vitest suite
+```
