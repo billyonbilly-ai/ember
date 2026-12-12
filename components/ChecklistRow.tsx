@@ -29,16 +29,21 @@ export function ChecklistRow({ emoji, label, note, checked, disabled = false, on
       disabled={disabled}
       onClick={handleClick}
       className={`flex min-h-14 w-full items-center gap-3.5 rounded-[18px] px-4 py-3 text-left transition-colors duration-200 ${
-        checked ? "row-pop-on bg-surface" : "row-pop-off bg-surface-2"
-      } ${disabled ? "" : "active:bg-surface"}`}
+        checked
+          ? "row-pop-on bg-[color-mix(in_srgb,var(--surface)_35%,transparent)]"
+          : "row-pop-off bg-surface"
+      } ${disabled ? "" : "active:opacity-80"}`}
     >
-      <span aria-hidden className="w-7 shrink-0 text-center text-xl leading-none">
+      <span
+        aria-hidden
+        className={`w-7 shrink-0 text-center text-xl leading-none transition-opacity duration-200 ${checked ? "opacity-40 grayscale-[35%]" : ""}`}
+      >
         {emoji}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className={`flex min-w-0 flex-1 flex-col transition-opacity duration-200 ${checked ? "opacity-55" : ""}`}>
         <span
           className={`text-[16px] leading-snug transition-colors duration-200 ${
-            checked ? "text-muted line-through decoration-[color-mix(in_srgb,var(--text-muted)_22%,transparent)] decoration-1" : "text-text"
+            checked ? "text-muted line-through decoration-[color-mix(in_srgb,var(--text-muted)_55%,transparent)] decoration-1" : "text-text"
           }`}
         >
           {label}

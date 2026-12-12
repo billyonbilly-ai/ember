@@ -108,7 +108,7 @@ export function YearGrid({ year, today, levels, start, onSelect, describe, phras
                     <div
                       key={c.key}
                       aria-hidden
-                      className="aspect-square rounded-[5px] opacity-45"
+                      className="aspect-square rounded-[5px] opacity-55"
                       style={{ backgroundColor: "var(--empty)" }}
                     />
                   );
