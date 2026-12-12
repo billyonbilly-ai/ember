@@ -197,7 +197,7 @@ export function migrateState(raw: unknown, fromVersion: number, now: number = Da
   if (!Number.isInteger(fromVersion) || fromVersion < 0)
     throw new DataError("The data has an unknown version.");
   if (fromVersion > CURRENT_SCHEMA_VERSION)
-    throw new DataError("This backup was made by a newer version of 2027. Please update the app first.");
+    throw new DataError("This backup was made by a newer version of Ember. Please update the app first.");
   let state: Loose = structuredClone(raw);
   for (let v = fromVersion; v < CURRENT_SCHEMA_VERSION; v++) {
     const step = MIGRATIONS.find((m) => m.from === v);

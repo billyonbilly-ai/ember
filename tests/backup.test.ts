@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExport, daysSinceBackup, parseImport, serializeExport } from "@/lib/backup";
+import { buildExport, daysSinceBackup, exportFilename, parseImport, serializeExport } from "@/lib/backup";
 import { CURRENT_SCHEMA_VERSION, migrateState } from "@/lib/migrations";
 import { seedRoutine } from "@/lib/seed";
 import type { AppState } from "@/lib/types";
@@ -34,7 +34,7 @@ describe("backup", () => {
   it("export -> import round-trips deep-equal (keeps lastBackupAt)", () => {
     const state = sampleState();
     const file = buildExport(state, new Date("2027-01-02T10:00:00Z"));
-    expect(file.app).toBe("2027");
+    expect(file.app).toBe("ember");
     expect(file.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(file.exportedAt).toBe("2027-01-02T10:00:00.000Z");
     const res = parseImport(serializeExport(file));
@@ -54,8 +54,8 @@ describe("backup", () => {
 
   it.each([
     ["bad JSON", "{not json", /valid JSON/],
-    ["not an object", "[1,2]", /2027 backup/],
-    ["other app", JSON.stringify({ app: "other", routine: [] }), /2027 backup/],
+    ["not an object", "[1,2]", /Ember backup/],
+    ["other app", JSON.stringify({ app: "other", routine: [] }), /Ember backup/],
     ["newer version", exported((f) => (f.schemaVersion = 99)), /newer version/],
     ["malformed day key", exported((f) => ((f.days as Record<string, unknown>)["2027-13-40"] = {})), /valid date/],
     ["day not an object", exported((f) => ((f.days as Record<string, unknown>)["2027-01-05"] = 3)), /Day 2027-01-05/],
@@ -116,5 +116,24 @@ describe("migrations", () => {
     const copy = structuredClone(v0);
     migrateState(v0, 0, 1);
     expect(v0).toEqual(copy);
+  });
+});
+
+describe("rename from 2027 to Ember", () => {
+  it("still imports backups made under the old name", () => {
+    const old = {
+      app: "2027",
+      schemaVersion: 1,
+      exportedAt: "2026-12-20T10:00:00.000Z",
+      routine: seedRoutine(),
+      days: {},
+      meta: { schemaVersion: 1, theme: "dark", milestonesSeen: [], lastBackupAt: null, createdAt: 1 },
+    };
+    const res = parseImport(JSON.stringify(old));
+    expect(res.ok).toBe(true);
+  });
+
+  it("names new backups after Ember", () => {
+    expect(exportFilename("2027-03-14")).toBe("ember-backup-2027-03-14.json");
   });
 });

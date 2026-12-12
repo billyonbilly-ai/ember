@@ -16,12 +16,12 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "2027",
+  title: "Ember",
   description: "A calm little notebook for my daily routine.",
-  applicationName: "2027",
+  applicationName: "Ember",
   appleWebApp: {
     capable: true,
-    title: "2027",
+    title: "Ember",
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
@@ -53,6 +53,7 @@ export const viewport: Viewport = {
  * The theme preference is mirrored to localStorage only for this purpose;
  * the real data lives in IndexedDB.
  */
+// The storage key keeps its original "2027-" name so existing installs keep their setting.
 const themeScript = `(function(){try{var t=localStorage.getItem('2027-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.dataset.theme=d?'dark':'light';r.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

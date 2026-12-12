@@ -13,6 +13,7 @@ import { seedRoutine } from "./seed";
 import { currentStreak, lockedInCount } from "./streaks";
 import type { AppState, DayKey, RoutineItem, ThemePref } from "./types";
 
+/** Kept as "2027-theme" (the app's original name) so existing installs keep their theme. */
 export const THEME_STORAGE_KEY = "2027-theme";
 export const THEME_COLORS = { light: "#F7F1E8", dark: "#1F1F1F" } as const;
 

@@ -1,8 +1,13 @@
 import { CURRENT_SCHEMA_VERSION, DataError, migrateState } from "./migrations";
 import type { AppState, DayKey, DayRecord, Meta, RoutineItem } from "./types";
 
+export const APP_ID = "ember";
+/** Backups made before the app was renamed from "2027" to Ember. */
+export const LEGACY_APP_ID = "2027";
+
 export interface ExportFile {
-  app: "2027";
+  /** "ember"; files from before the rename say "2027" and still import. */
+  app: typeof APP_ID;
   schemaVersion: number;
   exportedAt: string;
   routine: RoutineItem[];
@@ -12,7 +17,7 @@ export interface ExportFile {
 
 export function buildExport(state: AppState, now: Date): ExportFile {
   return {
-    app: "2027",
+    app: APP_ID,
     schemaVersion: CURRENT_SCHEMA_VERSION,
     exportedAt: now.toISOString(),
     routine: structuredClone(state.routine),
@@ -25,9 +30,9 @@ export function serializeExport(file: ExportFile): string {
   return JSON.stringify(file, null, 2);
 }
 
-/** Suggested download filename, e.g. "2027-backup-2027-03-14.json". */
+/** Suggested download filename, e.g. "ember-backup-2027-03-14.json". */
 export function exportFilename(day: DayKey): string {
-  return `2027-backup-${day}.json`;
+  return `ember-backup-${day}.json`;
 }
 
 export type ImportResult =
@@ -39,14 +44,14 @@ export function parseImport(text: string): ImportResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: "That file isn't valid JSON. Pick a backup exported from 2027." };
+    return { ok: false, error: "That file isn't valid JSON. Pick a backup exported from Ember." };
   }
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    return { ok: false, error: "That doesn't look like a 2027 backup." };
+    return { ok: false, error: "That doesn't look like an Ember backup." };
   }
   const file = raw as Record<string, unknown>;
-  if (file.app !== "2027") {
-    return { ok: false, error: "That doesn't look like a 2027 backup." };
+  if (file.app !== APP_ID && file.app !== LEGACY_APP_ID) {
+    return { ok: false, error: "That doesn't look like an Ember backup." };
   }
   const version = typeof file.schemaVersion === "number" ? file.schemaVersion : 0;
   try {

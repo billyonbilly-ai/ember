@@ -16,7 +16,7 @@ export function ServiceWorkerRegister() {
       navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .catch((err: unknown) => {
-          console.warn("[2027] service worker registration failed", err);
+          console.warn("[Ember] service worker registration failed", err);
         });
     };
 

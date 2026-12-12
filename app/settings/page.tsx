@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { AppState, RoutineItem, Section, ThemePref } from "@/lib/types";
 import { actions, useAppState, useToday } from "@/lib/store";
 import { sortItems } from "@/lib/days";
-import { buildExport, daysSinceBackup, parseImport, serializeExport, type ImportResult } from "@/lib/backup";
+import { buildExport, daysSinceBackup, exportFilename, parseImport, serializeExport, type ImportResult } from "@/lib/backup";
 import { BLOCK_MINUTE_OPTIONS, blockWeight, formatDuration, makeBlock, MORNING_WEIGHT, POINTS_PER_HOUR } from "@/lib/seed";
 import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
@@ -44,7 +44,7 @@ function SettingsView({ state }: { state: AppState }) {
       <Backup state={state} />
 
       <p className="text-center text-sm text-muted">
-        2027 · version {process.env.NEXT_PUBLIC_APP_VERSION} · made for one 🧡
+        Ember · version {process.env.NEXT_PUBLIC_APP_VERSION} · made for one 🧡
       </p>
     </div>
   );
@@ -264,14 +264,14 @@ function Backup({ state }: { state: AppState }) {
     // The file records itself as the latest backup, so a restore keeps the right "Last backup" date.
     const file = buildExport({ ...state, meta: { ...state.meta, lastBackupAt: now.getTime() } }, now);
     const text = serializeExport(file);
-    const name = `2027-backup-${file.exportedAt.slice(0, 10)}.json`;
+    const name = exportFilename(file.exportedAt.slice(0, 10));
     const blob = new Blob([text], { type: "application/json" });
     const asFile = new File([blob], name, { type: "application/json" });
     const touch = window.matchMedia("(pointer: coarse)").matches;
     try {
       if (touch && navigator.canShare?.({ files: [asFile] })) {
         // On iPhone the share sheet is the reliable way to "Save to Files".
-        await navigator.share({ files: [asFile], title: "2027 backup" });
+        await navigator.share({ files: [asFile], title: "Ember backup" });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");

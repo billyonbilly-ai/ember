@@ -3,6 +3,7 @@ import { CURRENT_SCHEMA_VERSION, defaultMeta, migrateState } from "./migrations"
 import { seedRoutine } from "./seed";
 import type { AppState, DayKey, DayRecord, Meta, RoutineItem } from "./types";
 
+/** Kept as "2027-db" (the app's original name): renaming it would orphan existing data. */
 const DB_NAME = "2027-db";
 const STORE_NAME = "kv";
 const DAY_PREFIX = "day:";

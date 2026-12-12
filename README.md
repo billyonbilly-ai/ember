@@ -1,10 +1,10 @@
-# 2027
+# Ember
 
-A calm little notebook for my daily routine, one square a day through 2027.
+A calm little notebook for my daily routine, one square a day, year after year (it started in December 2026).
 It's an installable PWA: no accounts and no backend, and everything stays on the device.
 
 - **Today** (`/`): the morning checklist and the rest-of-day blocks, with today's level and the streak.
-- **Year** (`/year`): the whole year as a month-by-month grid. Tap a day for a quick note (level and %), then tap the note for the full day.
+- **Year** (`/year`): a year as a month-by-month grid, with ‹ › to browse earlier years. Tap a day for a quick note (level and %), then tap the note for the full day.
 - **Settings** (`/settings`): edit the routine, switch the theme, back up and restore.
 
 ## Run it
@@ -38,7 +38,7 @@ Every push to `main` redeploys. Installed copies pick up the new version the nex
 
 1. Open the deployed URL in **Safari**. Installing only works from Safari, not from in-app browsers.
 2. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
-3. Launch **2027** from the home screen. It opens full screen like a native app and works offline from then on.
+3. Launch **Ember** from the home screen. It opens full screen like a native app and works offline from then on.
 
 > **Back up now and then.** Your data lives in the app's on-device storage (IndexedDB). Removing the
 > app from the home screen, or clearing Safari's website data, deletes it. Go to Settings and tap
@@ -60,6 +60,10 @@ Every push to `main` redeploys. Installed copies pick up the new version the nex
   routine later updates today's list but never changes past days.
 - **Editing.** Today and yesterday can be edited, for late logging. Older days are read-only.
 - **Dates.** Day keys are `YYYY-MM-DD` in Africa/Lagos time, never UTC.
+- **Years.** The Year page goes from 2026 (when tracking began) to the current year. Days before your
+  first launch are shown faded, not as missed. The current streak carries across New Year's.
+- **Name.** The app was first called "2027". Its on-device storage keys still use that name so
+  existing data keeps working, and backups from that time import normally.
 
 ## Code map
 
