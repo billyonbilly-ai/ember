@@ -9,6 +9,8 @@ export interface YearGridProps {
   /** Today's key in the app timezone (passed in; never computed during render). */
   today: DayKey;
   levels: Record<DayKey, Level>;
+  /** First tracked day. Earlier days hadn't started yet: shown faded, not tappable. */
+  start?: DayKey;
   /** Called when the small note above a day is tapped: open the full day view. */
   onSelect: (key: DayKey) => void;
   /** What the note above a tapped day says: level emoji, phrase and % of the routine done. */
@@ -55,7 +57,7 @@ function monthCells(y: number, m: number): Cell[] {
 
 /* ---- component ---- */
 
-export function YearGrid({ year, today, levels, onSelect, describe, phrases }: YearGridProps) {
+export function YearGrid({ year, today, levels, start, onSelect, describe, phrases }: YearGridProps) {
   const todayMonthRef = useRef<HTMLElement>(null);
   const [noteKey, setNoteKey] = useState<DayKey | null>(null);
   const todayMonth = today.startsWith(`${year}-`) ? Number(today.slice(5, 7)) : -1;
@@ -99,8 +101,9 @@ export function YearGrid({ year, today, levels, onSelect, describe, phrases }: Y
                 const level: Level = levels[c.key] ?? 0;
                 const isToday = c.key === today;
                 const future = c.key > today; // YYYY-MM-DD compares lexically
+                const beforeStart = start !== undefined && c.key < start;
                 const fill = levelVar(level);
-                if (future) {
+                if (future || beforeStart) {
                   return (
                     <div
                       key={c.key}
