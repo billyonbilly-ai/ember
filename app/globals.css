@@ -32,22 +32,22 @@
 }
 
 [data-theme="dark"] {
-  --bg: #211a16; /* espresso */
-  --surface: #2c2420;
-  --surface-2: #352c27;
+  --bg: #1f1f1f; /* neutral charcoal (was espresso #211a16) */
+  --surface: #262626;
+  --surface-2: #2e2e2e;
   --text: #ede3d3; /* oat */
   --text-muted: #aa9a8c;
   --sage: #8fa07a;
   --clay: #d99a76;
   --accent: #e8a57c;
-  --empty: #3a302a;
+  --empty: #333333;
   --lvl-1: #6e4022;
   --lvl-2: #a25a2c;
   --lvl-3: #d27532;
   --lvl-4: #f59a45;
-  --on-lvl: #211a16;
+  --on-lvl: #1f1f1f;
   --backdrop: rgb(0 0 0 / 0.45);
-  --tabbar-bg: rgb(44 36 32 / 0.78);
+  --tabbar-bg: rgb(38 38 38 / 0.78);
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.25);
   --glow: rgb(245 154 69 / 0.4);
 }

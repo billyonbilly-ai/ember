@@ -14,7 +14,7 @@ import { currentStreak, lockedInCount } from "./streaks";
 import type { AppState, DayKey, RoutineItem, ThemePref } from "./types";
 
 export const THEME_STORAGE_KEY = "2027-theme";
-export const THEME_COLORS = { light: "#F7F1E8", dark: "#211A16" } as const;
+export const THEME_COLORS = { light: "#F7F1E8", dark: "#1F1F1F" } as const;
 
 const isBrowser = typeof window !== "undefined";
 
