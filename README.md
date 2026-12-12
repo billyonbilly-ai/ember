@@ -4,7 +4,7 @@ A calm little notebook for my daily routine, one square a day through 2027.
 It's an installable PWA: no accounts and no backend, and everything stays on the device.
 
 - **Today** (`/`): the morning checklist and the rest-of-day blocks, with today's level and the streak.
-- **Year** (`/year`): the whole year as a month-by-month grid. Tap a day to see it.
+- **Year** (`/year`): the whole year as a month-by-month grid. Tap a day for a quick note (level and %), then tap the note for the full day.
 - **Settings** (`/settings`): edit the routine, switch the theme, back up and restore.
 
 ## Run it
@@ -47,8 +47,11 @@ Every push to `main` redeploys. Installed copies pick up the new version the nex
 
 ## How it works
 
-- **Scoring.** Each morning item is worth 1 point and each 2-hour block 3 points. With the default
-  routine that's 20 points a day.
+- **Scoring.** One point is roughly 30 minutes of effort. Each morning habit is worth 1 point. Each
+  rest-of-day block has a time limit (30 minutes to 4 hours, set in Settings) and earns 2 points per
+  hour, so a 2-hour block is worth 4. The default routine is 11 + 3 × 4 = 23 points a day, about half
+  morning and half deep work. Finishing the whole morning on its own is 47% (*Warming up*); the
+  morning plus one block is 65% (*Showing up*).
 - **Levels.** 100% is *Locked in* 💪🏼, 75–99% *In the zone* 🔥, 50–74% *Showing up* 🌤️,
   1–49% *Warming up* 🌱, and 0% *Not good enough* 🫥.
 - **Streak.** A day counts at 50% or more. If today isn't there yet, the streak counts from yesterday,

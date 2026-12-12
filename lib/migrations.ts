@@ -1,7 +1,8 @@
 import { isValidKey } from "./dates";
+import { blockWeight, DEFAULT_BLOCK_MINUTES, formatDuration } from "./seed";
 import type { AppState, DayRecord, Meta, RoutineItem, Section, ThemePref } from "./types";
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 /** Thrown when stored or imported data can't be turned into a valid AppState. */
 export class DataError extends Error {
@@ -56,7 +57,16 @@ function fillItems(raw: unknown): unknown {
   });
 }
 
-/** Ordered list; add `{ from: 1, run: ... }` for v2 and bump CURRENT_SCHEMA_VERSION. */
+/** Best guess at a v1 block's time limit: its "2 hrs" note, else its old 3-points-per-2-hours weight. */
+function guessMinutes(it: Loose): number {
+  if (typeof it.minutes === "number" && it.minutes > 0) return it.minutes;
+  const m = typeof it.note === "string" ? /(\d+(?:\.\d+)?)\s*h/i.exec(it.note) : null;
+  if (m) return Math.round((Number(m[1]) * 60) / 30) * 30 || DEFAULT_BLOCK_MINUTES;
+  if (typeof it.weight === "number" && it.weight > 0) return Math.max(30, Math.round((it.weight / 1.5) * 2) * 30);
+  return DEFAULT_BLOCK_MINUTES;
+}
+
+/** Ordered list: each step upgrades `from` → `from + 1`. Bump CURRENT_SCHEMA_VERSION with each new step. */
 const MIGRATIONS: Migration[] = [
   {
     // v0 (pre-release): items might lack weight/order/emoji, days might lack
@@ -89,11 +99,27 @@ const MIGRATIONS: Migration[] = [
       return { ...state, routine, days: state.days === undefined || isObj(state.days) ? days : state.days, meta };
     },
   },
+  {
+    // v1 → v2: blocks get a time limit (`minutes`) and earn 2 points per hour.
+    // Only the current routine changes; past days keep their snapshots (and scores) untouched.
+    from: 1,
+    run(state) {
+      const routine = Array.isArray(state.routine)
+        ? state.routine.map((it: unknown) => {
+            if (!isObj(it) || it.section !== "day") return it;
+            const minutes = guessMinutes(it);
+            return { ...it, minutes, weight: blockWeight(minutes), note: formatDuration(minutes) };
+          })
+        : state.routine;
+      const meta = isObj(state.meta) ? { ...state.meta, schemaVersion: 2 } : state.meta;
+      return { ...state, routine, meta };
+    },
+  },
 ];
 
 function validateItem(v: unknown, where: string): RoutineItem {
   if (!isObj(v)) throw new DataError(`${where}: a routine item isn't readable.`);
-  const { id, label, emoji, section, weight, order, note } = v;
+  const { id, label, emoji, section, weight, order, note, minutes } = v;
   if (typeof id !== "string" || id === "") throw new DataError(`${where}: a routine item is missing its id.`);
   if (typeof label !== "string") throw new DataError(`${where}: item "${id}" is missing its name.`);
   if (typeof emoji !== "string") throw new DataError(`${where}: item "${id}" is missing its emoji.`);
@@ -105,8 +131,11 @@ function validateItem(v: unknown, where: string): RoutineItem {
     throw new DataError(`${where}: item "${id}" has an invalid order.`);
   if (note !== undefined && typeof note !== "string")
     throw new DataError(`${where}: item "${id}" has an invalid note.`);
+  if (minutes !== undefined && (typeof minutes !== "number" || !Number.isFinite(minutes) || minutes <= 0))
+    throw new DataError(`${where}: item "${id}" has an invalid time limit.`);
   const item: RoutineItem = { id, label, emoji, section: section as Section, weight, order };
   if (note !== undefined) item.note = note;
+  if (minutes !== undefined) item.minutes = minutes;
   return item;
 }
 

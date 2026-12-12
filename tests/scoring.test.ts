@@ -5,7 +5,7 @@ import {
 import { idsForPoints, rec, routine } from "./helpers";
 
 describe("scoring", () => {
-  it("seed routine is worth 20 points", () => {
+  it("the 20-point fixture adds up", () => {
     expect(maxPoints(routine)).toBe(20);
     expect(earnedPoints(routine, idsForPoints(20))).toBe(20);
     expect(earnedPoints(routine, ["wake", "writing", "nope"])).toBe(4);

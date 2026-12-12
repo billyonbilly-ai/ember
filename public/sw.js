@@ -9,7 +9,7 @@
  *
  * Bump VERSION to drop every old cache on the next activation.
  */
-const VERSION = "2027-v1";
+const VERSION = "2027-v2";
 const PAGES = `${VERSION}-pages`; // HTML documents, keyed by pathname
 const STATIC = `${VERSION}-static`; // /_next/static/* (immutable)
 const RUNTIME = `${VERSION}-runtime`; // RSC payloads, icons, manifest, misc

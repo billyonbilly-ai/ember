@@ -41,7 +41,7 @@ const BLOCKS = [["writing", "Writing", "✍🏾"], ["tech", "Tech", "💻"], ["m
 export function seedRoutine() {
   return [
     ...MORNING.map(([id, label, emoji], order) => ({ id, label, emoji, section: "morning", weight: 1, order })),
-    ...BLOCKS.map(([id, label, emoji], order) => ({ id, label, emoji, section: "day", weight: 3, order, note: "2 hrs" })),
+    ...BLOCKS.map(([id, label, emoji], order) => ({ id, label, emoji, section: "day", minutes: 120, weight: 4, order, note: "2 hrs" })),
   ];
 }
 export const MORNING_IDS = MORNING.map((m) => m[0]);
@@ -55,7 +55,7 @@ export function addDays(key, n) {
 
 export function meta(over = {}) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     theme: "system",
     milestonesSeen: [],
     lastBackupAt: null,
@@ -68,12 +68,12 @@ export function day(date, done, items = seedRoutine()) {
   return { date, items, done, updatedAt: new Date(`${date}T21:00:00+01:00`).getTime() };
 }
 
-/** done-ids for a target level out of 20 points (11 morning x1, 3 blocks x3). */
+/** done-ids for a target level out of 23 points (11 morning x1, 3 two-hour blocks x4). */
 export function doneFor(level, rnd = Math.random) {
   const shuffled = (a) => [...a].sort(() => rnd() - 0.5);
   if (level === 4) return [...MORNING_IDS, ...BLOCK_IDS];
-  if (level === 3) return [...MORNING_IDS.slice(0, 9 + Math.floor(rnd() * 3)), ...BLOCK_IDS.slice(0, 2)]; // 15-17
-  if (level === 2) return [...shuffled(MORNING_IDS).slice(0, 7 + Math.floor(rnd() * 3)), ...shuffled(BLOCK_IDS).slice(0, 1)]; // 10-12
+  if (level === 3) return [...MORNING_IDS.slice(0, 10 + Math.floor(rnd() * 2)), ...BLOCK_IDS.slice(0, 2)]; // 18-19
+  if (level === 2) return [...shuffled(MORNING_IDS).slice(0, 8 + Math.floor(rnd() * 2)), ...shuffled(BLOCK_IDS).slice(0, 1)]; // 12-13
   if (level === 1) return shuffled(MORNING_IDS).slice(0, 2 + Math.floor(rnd() * 5)); // 2-6
   return [];
 }
@@ -222,7 +222,7 @@ async function main() {
     await openWith(page, { routine: seedRoutine(), days: {}, meta: meta({ createdAt: NOW.getTime() }) });
     await shot(page, `${theme}-today-empty`);
 
-    // (b) partial: Warming up (8/20) and In the zone (17/20)
+    // (b) partial: Warming up (8/23) and In the zone (20/23)
     const m8 = MORNING_IDS.slice(0, 8);
     await openWith(page, { ...rich, days: { ...rich.days, [TODAY]: day(TODAY, m8) } });
     await shot(page, `${theme}-today-partial-warming`);
@@ -258,10 +258,14 @@ async function main() {
     // (f) day sheets: a read-only past day and yesterday (editable)
     await page.getByRole("button", { name: /^Thursday 3 June/ }).click();
     await page.waitForTimeout(400);
+    await shot(page, `${theme}-year-note`);
+    await page.getByRole("button", { name: /details/ }).click();
+    await page.waitForTimeout(400);
     await shot(page, `${theme}-year-sheet-past`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     await page.getByRole("button", { name: /^Friday 11 June/ }).click();
+    await page.getByRole("button", { name: /details/ }).click();
     await page.waitForTimeout(400);
     await shot(page, `${theme}-year-sheet-yesterday`);
     await page.keyboard.press("Escape");

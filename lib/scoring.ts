@@ -45,3 +45,14 @@ export function dayLevel(record: DayRecord | undefined): Level {
 export function levelInfo(level: Level): LevelInfo {
   return LEVELS[level];
 }
+
+/**
+ * Whole-number percent of the day's points, rounded down so it never disagrees
+ * with the level (e.g. 99.6% shows as 99%, not "100%" on a day that isn't Locked in).
+ */
+export function percentDone(items: RoutineItem[], done: string[]): number {
+  const max = maxPoints(items);
+  if (max <= 0) return 0;
+  const earned = earnedPoints(items, done);
+  return earned >= max ? 100 : Math.floor((earned / max) * 100);
+}

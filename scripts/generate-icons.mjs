@@ -9,7 +9,7 @@
  *   app/favicon.ico                     16/32/48 PNG-in-ICO
  *
  * Uses Playwright's Chromium (devDependency). The SVGs are inlined into an
- * HTML page that loads Fraunces from Google Fonts, so network access is needed
+ * HTML page (no network needed)
  * when you run this. The output files are committed; nothing here runs at
  * build time.
  *
@@ -23,8 +23,6 @@ import { chromium } from "playwright";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const iconsDir = join(root, "public", "icons");
 
-const FONT_CSS =
-  "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,100..900,0..100&display=block";
 
 const anySvg = await readFile(join(iconsDir, "icon.svg"), "utf8");
 const maskableSvg = await readFile(join(iconsDir, "icon-maskable.svg"), "utf8");
@@ -43,26 +41,19 @@ const faviconSizes = [16, 32, 48];
 function html(svg, size) {
   return `<!doctype html><html><head><meta charset="utf-8">
 <style>
-  @import url("${FONT_CSS}");
   html, body { margin: 0; padding: 0; background: transparent; }
   svg { display: block; width: ${size}px; height: ${size}px; }
 </style></head><body>${svg}</body></html>`;
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 try {
   const page = await browser.newPage({ deviceScaleFactor: 1 });
 
   /** Render one SVG to a PNG buffer of exactly size x size. */
   async function render(svg, size, transparent) {
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(html(svg, size), { waitUntil: "networkidle" });
-    const ok = await page.evaluate(async () => {
-      await document.fonts.load("600 100px Fraunces", "27");
-      await document.fonts.ready;
-      return document.fonts.check("600 100px Fraunces", "27");
-    });
-    if (!ok) throw new Error("Fraunces did not load (network needed for Google Fonts)");
+    await page.setContent(html(svg, size), { waitUntil: "load" });
     return page.screenshot({
       clip: { x: 0, y: 0, width: size, height: size },
       omitBackground: transparent,

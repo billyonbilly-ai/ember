@@ -35,8 +35,8 @@
   --bg: #1f1f1f; /* neutral charcoal (was espresso #211a16) */
   --surface: #262626;
   --surface-2: #2e2e2e;
-  --text: #ede3d3; /* oat */
-  --text-muted: #aa9a8c;
+  --text: #f5f2ee; /* near-white with a hint of warmth */
+  --text-muted: #c9c5bf; /* bright warm grey: secondary text and icons */
   --sage: #8fa07a;
   --clay: #d99a76;
   --accent: #e8a57c;
@@ -337,4 +337,26 @@
 .quiet-link:active {
   color: var(--text);
 }
+}
+
+@layer components {
+  /* Native <select> styled as a soft pill (iOS shows its own wheel picker). */
+  .duration-pill {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--bg);
+    border: 0;
+    font: inherit;
+    font-size: 16px; /* below 16px iOS zooms the page on focus */
+    max-width: 9rem;
+  }
+}
+
+@layer components {
+  /* Small note that pops up above a tapped day in the year grid. Inverted for contrast. */
+  .day-note {
+    background-color: var(--text);
+    color: var(--bg);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  }
 }

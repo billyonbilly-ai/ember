@@ -5,7 +5,7 @@ import type { AppState, RoutineItem, Section, ThemePref } from "@/lib/types";
 import { actions, useAppState, useToday } from "@/lib/store";
 import { sortItems } from "@/lib/days";
 import { buildExport, daysSinceBackup, parseImport, serializeExport, type ImportResult } from "@/lib/backup";
-import { BLOCK_WEIGHT, MORNING_WEIGHT } from "@/lib/seed";
+import { BLOCK_MINUTE_OPTIONS, blockWeight, formatDuration, makeBlock, MORNING_WEIGHT, POINTS_PER_HOUR } from "@/lib/seed";
 import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
 import { Segmented } from "@/components/Segmented";
@@ -89,15 +89,11 @@ function RoutineEditor({ routine }: { routine: RoutineItem[] }) {
   }
 
   function add(section: Section) {
-    const item: RoutineItem = {
-      id: newId(),
-      label: section === "morning" ? "New habit" : "New block",
-      emoji: section === "morning" ? "🌿" : "✨",
-      section,
-      weight: section === "morning" ? MORNING_WEIGHT : BLOCK_WEIGHT,
-      order: sorted.filter((i) => i.section === section).length,
-      ...(section === "day" ? { note: "2 hrs" } : {}),
-    };
+    const order = sorted.filter((i) => i.section === section).length;
+    const item: RoutineItem =
+      section === "morning"
+        ? { id: newId(), label: "New habit", emoji: "🌿", section, weight: MORNING_WEIGHT, order }
+        : makeBlock({ id: newId(), label: "New block", emoji: "✨", order });
     commit([...sorted, item]);
   }
 
@@ -114,7 +110,9 @@ function RoutineEditor({ routine }: { routine: RoutineItem[] }) {
         return (
           <div key={section}>
             <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted">
-              {section === "morning" ? "Morning · 1 point each" : "Rest of day · 3 points each"}
+              {section === "morning"
+                ? "Morning · 1 point each"
+                : `Rest of day · ${POINTS_PER_HOUR} points per hour`}
             </h3>
             <ul className="flex flex-col gap-2">
               {list.map((item, idx) => (
@@ -184,6 +182,27 @@ function RoutineRow({
         }}
         className="field h-11 min-w-0 flex-1 rounded-xl px-2 text-text"
       />
+      {item.section === "day" && !confirming && !reordering && (
+        <label className="relative shrink-0">
+          <span className="sr-only">
+            Time limit for {item.label} ({blockWeight(item.minutes ?? 120)} points)
+          </span>
+          <select
+            value={item.minutes ?? 120}
+            onChange={(e) => {
+              const minutes = Number(e.currentTarget.value);
+              onUpdate({ minutes, weight: blockWeight(minutes), note: formatDuration(minutes) });
+            }}
+            className="duration-pill h-11 rounded-xl px-3 text-text"
+          >
+            {BLOCK_MINUTE_OPTIONS.map((m) => (
+              <option key={m} value={m}>
+                {formatDuration(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {confirming ? (
         <>
           <button type="button" className="icon-btn px-3 text-sm text-clay" onClick={onRemove}>

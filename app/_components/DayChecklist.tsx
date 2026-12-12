@@ -43,7 +43,7 @@ export function DayChecklist({ record, routine, editable, onToggle }: Props) {
       )}
       {blocks.length > 0 && (
         <section>
-          <SectionHeading title="Rest of day" hint="2 hours each, any time" />
+          <SectionHeading title="Rest of day" hint="Any time of day" />
           <ul className="flex flex-col gap-1.5">{blocks.map(renderRow)}</ul>
         </section>
       )}

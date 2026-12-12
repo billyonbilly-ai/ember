@@ -20,7 +20,7 @@ const C = 2 * Math.PI * R;
 export function LevelIndicator({ level, ratio, glow = false, phrase, emoji }: LevelIndicatorProps) {
   const info = LEVEL_DISPLAY[level];
   const clamped = Math.min(1, Math.max(0, Number.isFinite(ratio) ? ratio : 0));
-  const pct = Math.round(clamped * 100);
+  const pct = clamped >= 1 ? 100 : Math.floor(clamped * 100);
 
   return (
     <div

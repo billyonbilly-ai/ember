@@ -5,7 +5,7 @@ import type { AppState, DayKey, Level } from "@/lib/types";
 import { actions, useAppState, useToday } from "@/lib/store";
 import { diffDays, formatLong, parseKey, yearKeys } from "@/lib/dates";
 import { canEditDay, isFuture, itemsForDay } from "@/lib/days";
-import { dayLevel, levelInfo, scoreRatio } from "@/lib/scoring";
+import { dayLevel, levelInfo, percentDone } from "@/lib/scoring";
 import { currentStreak, lockedInCount, longestStreak } from "@/lib/streaks";
 import { YearGrid } from "@/components/YearGrid";
 import { Legend } from "@/components/Legend";
@@ -58,6 +58,16 @@ function YearView({ state, today }: { state: AppState; today: DayKey }) {
         onSelect={(key) => {
           if (!isFuture(key, today)) setSelected(key);
         }}
+        describe={(key) => {
+          const record = state.days[key];
+          const info = levelInfo(dayLevel(record));
+          const items = itemsForDay(record, state.routine);
+          return {
+            emoji: info.emoji,
+            phrase: info.phrase,
+            percent: percentDone(items, record?.done ?? []),
+          };
+        }}
       />
 
       <Legend variant="phrases" />
@@ -84,7 +94,7 @@ function DaySheet({
   const editable = day ? canEditDay(day, today) : false;
   const items = itemsForDay(record, state.routine);
   const doneItems = record ? items.filter((i) => record.done.includes(i.id)) : [];
-  const pct = Math.round(scoreRatio(items, record?.done ?? []) * 100);
+  const pct = percentDone(items, record?.done ?? []);
   const isYear = day ? parseKey(day).y === YEAR : false;
 
   return (

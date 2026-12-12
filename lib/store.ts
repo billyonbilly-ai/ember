@@ -87,7 +87,15 @@ function init(): Promise<AppState> {
     requestPersistence();
     watchSystemTheme();
     try {
-      const loaded = await db.loadState();
+      let loaded = await db.loadState();
+      // Today always follows the current routine (e.g. after a points-model migration).
+      // Past days are never touched.
+      const today = todayKey();
+      const synced = applyRoutineToToday(loaded.days[today], loaded.routine, Date.now());
+      if (synced && JSON.stringify(synced.items) !== JSON.stringify(loaded.days[today]?.items)) {
+        await db.saveDay(synced);
+        loaded = { ...loaded, days: { ...loaded.days, [today]: synced } };
+      }
       mirrorTheme(loaded.meta.theme);
       applyTheme(loaded.meta.theme);
       loadError = null;

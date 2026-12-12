@@ -6,7 +6,7 @@ import { actions, useAppState, useToday } from "@/lib/store";
 import { addDays, formatLong, greeting } from "@/lib/dates";
 import { useHour } from "@/lib/clock";
 import { canEditDay, itemsForDay, toggleItem } from "@/lib/days";
-import { dayLevel, earnedPoints, levelInfo, maxPoints, scoreRatio } from "@/lib/scoring";
+import { dayLevel, earnedPoints, levelInfo, maxPoints, percentDone, scoreRatio } from "@/lib/scoring";
 import { currentStreak, lockedInCount } from "@/lib/streaks";
 import { nextUnseenMilestone } from "@/lib/milestones";
 import { LevelIndicator } from "@/components/LevelIndicator";
@@ -113,7 +113,7 @@ function TodayView({ state, today }: { state: AppState; today: DayKey }) {
         title={`Yesterday · ${levelInfo(yLevel).emoji} ${levelInfo(yLevel).phrase}`}
       >
         <p className="mb-5 text-sm text-muted">
-          {formatLong(yesterday)} · {Math.round(scoreRatio(yItems, yRecord?.done ?? []) * 100)}%
+          {formatLong(yesterday)} · {percentDone(yItems, yRecord?.done ?? [])}%
         </p>
         <DayChecklist
           day={yesterday}

@@ -93,14 +93,15 @@ describe("migrations", () => {
     };
     const s = migrateState(v0, 0, 42);
     expect(s.routine.map((i) => [i.id, i.weight, i.order])).toEqual([
-      ["wake", 1, 0], ["read", 1, 1], ["writing", 3, 0],
+      ["wake", 1, 0], ["read", 1, 1], ["writing", 4, 0],
     ]);
-    expect(s.routine[2]).not.toHaveProperty("note");
+    // v0 → v1 gives the block 3 points; v1 → v2 turns that into a 2-hour, 4-point block.
+    expect(s.routine[2]).toMatchObject({ minutes: 120, note: "2 hrs" });
     expect(s.days["2027-01-01"]).toMatchObject({ date: "2027-01-01", done: ["wake", "writing"], updatedAt: 0 });
     expect(s.days["2027-01-01"]!.items).toHaveLength(3);
     expect(s.days["2027-01-02"]!.items[0]).toMatchObject({ weight: 3, order: 0 });
     expect(s.meta).toEqual({
-      schemaVersion: 1, theme: "light", milestonesSeen: [], lastBackupAt: null, createdAt: 42,
+      schemaVersion: 2, theme: "light", milestonesSeen: [], lastBackupAt: null, createdAt: 42,
     });
   });
 

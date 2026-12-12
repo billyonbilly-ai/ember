@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DayKey, Level } from "@/lib/types";
 import { LEVEL_DISPLAY, levelVar } from "@/lib/levels-theme";
 
@@ -9,7 +9,10 @@ export interface YearGridProps {
   /** Today's key in the app timezone (passed in; never computed during render). */
   today: DayKey;
   levels: Record<DayKey, Level>;
+  /** Called when the small note above a day is tapped: open the full day view. */
   onSelect: (key: DayKey) => void;
+  /** What the note above a tapped day says: level emoji, phrase and % of the routine done. */
+  describe: (key: DayKey) => { emoji: string; phrase: string; percent: number };
   /** Optional phrase override per level for accessible labels. */
   phrases?: Partial<Record<Level, string>>;
 }
@@ -52,13 +55,31 @@ function monthCells(y: number, m: number): Cell[] {
 
 /* ---- component ---- */
 
-export function YearGrid({ year, today, levels, onSelect, phrases }: YearGridProps) {
+export function YearGrid({ year, today, levels, onSelect, describe, phrases }: YearGridProps) {
   const todayMonthRef = useRef<HTMLElement>(null);
+  const [noteKey, setNoteKey] = useState<DayKey | null>(null);
   const todayMonth = today.startsWith(`${year}-`) ? Number(today.slice(5, 7)) : -1;
 
   useEffect(() => {
     todayMonthRef.current?.scrollIntoView({ block: "center" });
   }, []);
+
+  // Tapping anywhere outside a day closes its note.
+  useEffect(() => {
+    if (!noteKey) return;
+    const close = (e: PointerEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest("[data-day-cell]")) setNoteKey(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNoteKey(null);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [noteKey]);
 
   return (
     <div className="grid grid-cols-2 gap-x-5 gap-y-6">
@@ -91,17 +112,42 @@ export function YearGrid({ year, today, levels, onSelect, phrases }: YearGridPro
                 }
                 const phrase = phrases?.[level] ?? LEVEL_DISPLAY[level].phrase;
                 const label = `${WEEKDAYS[c.weekday]} ${c.d} ${name}${isToday ? " (today)" : ""}, ${phrase}`;
+                const open = noteKey === c.key;
+                const col = Math.floor(idx / 7);
+                // Keep the note on screen: hug the outer edge for the outermost columns.
+                const align =
+                  i % 2 === 0 && col <= 1 ? "left-0" : i % 2 === 1 && col >= 3 ? "right-0" : "left-1/2 -translate-x-1/2";
+                const info = open ? describe(c.key) : null;
                 return (
-                  <button
-                    key={c.key}
-                    type="button"
-                    aria-label={label}
-                    onClick={() => onSelect(c.key)}
-                    className={`aspect-square rounded-[5px] transition-[background-color,transform] duration-200 active:scale-90 ${
-                      isToday ? "outline-2 outline-offset-1 outline-accent" : ""
-                    }`}
-                    style={{ backgroundColor: fill, outlineStyle: isToday ? "solid" : undefined }}
-                  />
+                  <div key={c.key} data-day-cell className={`relative ${open ? "z-20" : ""}`}>
+                    <button
+                      type="button"
+                      aria-label={label}
+                      aria-expanded={open}
+                      onClick={() => setNoteKey(open ? null : c.key)}
+                      className={`block aspect-square w-full rounded-[5px] transition-[background-color,transform] duration-200 active:scale-90 ${
+                        isToday || open ? "outline-2 outline-offset-1 outline-accent" : ""
+                      }`}
+                      style={{ backgroundColor: fill, outlineStyle: isToday || open ? "solid" : undefined }}
+                    />
+                    {info && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNoteKey(null);
+                          onSelect(c.key);
+                        }}
+                        className={`day-note fade-up absolute bottom-[calc(100%+8px)] ${align} flex flex-col items-start gap-0.5 whitespace-nowrap rounded-2xl px-3.5 py-2.5 text-left`}
+                      >
+                        <span className="text-[15px] font-semibold">
+                          {info.emoji} {info.phrase} · {info.percent}%
+                        </span>
+                        <span className="text-[12px] opacity-75">
+                          {WEEKDAYS[c.weekday]?.slice(0, 3)} {c.d} {name.slice(0, 3)} · details ›
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>

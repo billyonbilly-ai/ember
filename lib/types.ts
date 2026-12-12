@@ -12,8 +12,10 @@ export interface RoutineItem {
   weight: number;
   /** Sort order within its section. */
   order: number;
-  /** Optional short note, e.g. "2 hrs". */
+  /** Optional short note, e.g. "2 hrs" (derived from `minutes` for blocks). */
   note?: string;
+  /** Time limit for a rest-of-day block, in minutes. Its weight is derived from this. */
+  minutes?: number;
 }
 
 export interface DayRecord {
