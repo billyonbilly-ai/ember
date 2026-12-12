@@ -3,8 +3,8 @@
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#D9581A"/>
-      <stop offset="0.55" stop-color="#EE9150"/>
-      <stop offset="1" stop-color="#FCE1C6"/>
+      <stop offset="0.55" stop-color="#E5763A"/>
+      <stop offset="1" stop-color="#F3A66F"/>
     </linearGradient>
     <linearGradient id="d0" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#F2A26C"/>
