@@ -54,7 +54,9 @@ Every push to `main` redeploys. Installed copies pick up the new version the nex
   morning plus one block is 65% (*Showing up*).
 - **Levels.** 100% is *Locked in* 💪🏼, 75–99% *In the zone* 🔥, 50–74% *Showing up* 🌤️,
   1–49% *Warming up* 🌱, and 0% *Not good enough* 🫥.
-- **Streak.** Any day with something checked keeps it alive (Warming up or better); levels still show how good each day was. If today isn't there yet, the streak counts from yesterday,
+- **Streak.** A day keeps the streak when at least one rest-of-day block is checked; morning
+  items count toward the level but not the streak. (A routine with no blocks falls back to any
+  checked item.) If today has no block yet, the streak counts from yesterday,
   so it never looks broken in the middle of the day.
 - **Snapshots.** The first time a day is touched, it stores its own copy of the routine. Editing the
   routine later updates today's list but never changes past days.

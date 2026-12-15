@@ -1,21 +1,27 @@
 import { addDays, diffDays, isValidKey, parseKey } from "./dates";
 import { dayLevel } from "./scoring";
-import type { DayKey, DayRecord, Level } from "./types";
+import type { DayKey, DayRecord } from "./types";
 
 /**
- * Any logged day keeps the streak alive (Warming up or better). The level
- * still says how good the day was; the streak only rewards showing up at all.
+ * A day keeps the streak when at least one rest-of-day block (Writing, Tech,
+ * Music…) is checked: the blocks are the real work, so a morning-only day
+ * doesn't count. Morning items still count toward the day's level.
+ * If that day's routine has no blocks at all, any checked item counts.
  */
-export function qualifies(level: Level): boolean {
-  return level >= 1;
+export function dayCounts(record: DayRecord | undefined): boolean {
+  if (!record) return false;
+  const done = new Set(record.done);
+  const blocks = record.items.filter((i) => i.section === "day");
+  const pool = blocks.length > 0 ? blocks : record.items;
+  return pool.some((i) => done.has(i.id));
 }
 
 function dayQualifies(days: Record<DayKey, DayRecord>, key: DayKey): boolean {
-  return qualifies(dayLevel(days[key]));
+  return dayCounts(days[key]);
 }
 
 /**
- * Consecutive qualifying days ending today. If today doesn't qualify yet,
+ * Consecutive qualifying days ending today. If today has no block checked yet,
  * counts back from yesterday so the streak never looks broken mid-day.
  */
 export function currentStreak(days: Record<DayKey, DayRecord>, today: DayKey): number {
