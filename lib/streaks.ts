@@ -2,8 +2,12 @@ import { addDays, diffDays, isValidKey, parseKey } from "./dates";
 import { dayLevel } from "./scoring";
 import type { DayKey, DayRecord, Level } from "./types";
 
+/**
+ * Any logged day keeps the streak alive (Warming up or better). The level
+ * still says how good the day was; the streak only rewards showing up at all.
+ */
 export function qualifies(level: Level): boolean {
-  return level >= 2;
+  return level >= 1;
 }
 
 function dayQualifies(days: Record<DayKey, DayRecord>, key: DayKey): boolean {

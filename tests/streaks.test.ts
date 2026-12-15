@@ -3,8 +3,9 @@ import { currentStreak, lockedInCount, longestStreak, qualifies } from "@/lib/st
 import { daysOf } from "./helpers";
 
 describe("streaks", () => {
-  it("qualifies at level >= 2", () => {
-    expect(qualifies(1)).toBe(false);
+  it("any logged day qualifies (level >= 1)", () => {
+    expect(qualifies(0)).toBe(false);
+    expect(qualifies(1)).toBe(true);
     expect(qualifies(2)).toBe(true);
     expect(qualifies(4)).toBe(true);
   });
@@ -19,9 +20,20 @@ describe("streaks", () => {
     expect(currentStreak(days, "2027-03-11")).toBe(3);
   });
 
-  it("today partially done (level 1) still counts from yesterday", () => {
+  it("today with anything logged counts", () => {
     const days = daysOf([["2027-03-10", 10], ["2027-03-11", 3]]);
+    expect(currentStreak(days, "2027-03-11")).toBe(2);
+  });
+
+  it("today touched but at 0% still counts from yesterday", () => {
+    const days = daysOf([["2027-03-10", 10], ["2027-03-11", 0]]);
     expect(currentStreak(days, "2027-03-11")).toBe(1);
+  });
+
+  it("Warming-up days keep the streak (Showing up, Locked in, Warming up, Warming up = 4)", () => {
+    const days = daysOf([["2026-12-12", 10], ["2026-12-13", 20], ["2026-12-14", 5], ["2026-12-15", 5]]);
+    expect(currentStreak(days, "2026-12-15")).toBe(4);
+    expect(longestStreak(days)).toBe(4);
   });
 
   it("a gap breaks the streak", () => {
@@ -30,8 +42,8 @@ describe("streaks", () => {
     expect(currentStreak(days, "2027-03-12")).toBe(0);
   });
 
-  it("a level-1 day breaks the streak", () => {
-    const days = daysOf([["2027-03-08", 20], ["2027-03-09", 9], ["2027-03-10", 20]]);
+  it("a day left at 0% breaks the streak", () => {
+    const days = daysOf([["2027-03-08", 20], ["2027-03-09", 0], ["2027-03-10", 20]]);
     expect(currentStreak(days, "2027-03-10")).toBe(1);
   });
 
@@ -56,7 +68,7 @@ describe("streaks", () => {
   it("longest streak", () => {
     const days = daysOf([
       ["2026-12-30", 20], ["2026-12-31", 20], ["2027-01-01", 20],
-      ["2027-01-02", 5],
+      ["2027-01-02", 0], // touched but nothing done: breaks the run
       ["2027-01-03", 10], ["2027-01-04", 10],
       ["2027-01-10", 20],
     ]);
